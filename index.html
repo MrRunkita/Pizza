@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍕 A Mágikus Pizza Titka</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #04020f;
+    --deep: #0a0520;
+    --blue-glow: #3b82f6;
+    --blue-bright: #60a5fa;
+    --blue-pale: #bfdbfe;
+    --blue-magic: #818cf8;
+    --gold: #f59e0b;
+    --gold-pale: #fde68a;
+    --purple: #7c3aed;
+    --star: #e0e7ff;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--midnight);
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4' fill='%2360a5fa' opacity='0.8'/%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%2360a5fa' stroke-width='1' opacity='0.4'/%3E%3C/svg%3E") 12 12, auto;
+  }
+
+  /* ===== STARS BACKGROUND ===== */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SCREEN SYSTEM ===== */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* ===== INTRO SCREEN ===== */
+  #intro {
+    padding: 2rem;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.15) 0%, transparent 70%),
+                radial-gradient(ellipse at 80% 80%, rgba(124,58,237,0.1) 0%, transparent 60%);
+  }
+
+  .intro-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold), var(--blue-bright), var(--blue-magic));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(96,165,250,0.5));
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(96,165,250,0.4)); }
+    50% { filter: drop-shadow(0 0 50px rgba(96,165,250,0.8)); }
+  }
+
+  .intro-subtitle {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: var(--blue-pale);
+    letter-spacing: 0.15em;
+    margin-bottom: 2.5rem;
+    opacity: 0.8;
+  }
+
+  .scroll-orb {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(96,165,250,0.3), rgba(59,130,246,0.1) 50%, transparent);
+    border: 1px solid rgba(96,165,250,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    margin: 0 auto 2rem;
+    position: relative;
+    animation: orbFloat 4s ease-in-out infinite;
+    box-shadow: 0 0 60px rgba(59,130,246,0.2), inset 0 0 40px rgba(59,130,246,0.1);
+  }
+
+  .scroll-orb::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1px solid rgba(96,165,250,0.15);
+    animation: spin 8s linear infinite;
+  }
+
+  .scroll-orb::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 1px dashed rgba(124,58,237,0.2);
+    animation: spin 12s linear infinite reverse;
+  }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .story-box {
+    max-width: 620px;
+    background: rgba(10,5,32,0.7);
+    border: 1px solid rgba(96,165,250,0.2);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text);
+    position: relative;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 40px rgba(59,130,246,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .story-box::before {
+    content: '✦';
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    color: var(--blue-bright);
+    background: var(--midnight);
+    padding: 0 8px;
+    font-size: 1.2rem;
+  }
+
+  .story-box em { color: var(--blue-bright); font-style: italic; }
+  .story-box strong { color: var(--gold); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #1d4ed8, #3b82f6, #6366f1);
+    color: white;
+    box-shadow: 0 0 30px rgba(59,130,246,0.4), 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 0 60px rgba(59,130,246,0.7), 0 8px 25px rgba(0,0,0,0.4);
+  }
+
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -60%;
+    width: 50%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.5s;
+  }
+
+  .btn-primary:hover::before { left: 160%; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--blue-pale);
+    border: 1px solid rgba(96,165,250,0.3);
+  }
+
+  .btn-ghost:hover { background: rgba(96,165,250,0.1); border-color: var(--blue-bright); }
+
+  /* ===== ROOM SCREEN ===== */
+  #room1, #room2, #room3 {
+    padding: 1.5rem;
+    align-items: stretch;
+    background: radial-gradient(ellipse at 30% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(124,58,237,0.06) 0%, transparent 50%);
+  }
+
+  .room-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .room-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--blue-pale);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+
+  .room-subtitle {
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 1rem;
+  }
+
+  .progress-bar {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-step {
+    width: 40px; height: 6px;
+    border-radius: 3px;
+    background: rgba(96,165,250,0.15);
+    border: 1px solid rgba(96,165,250,0.2);
+    transition: all 0.5s;
+  }
+
+  .progress-step.done {
+    background: linear-gradient(90deg, var(--blue-bright), var(--blue-magic));
+    box-shadow: 0 0 10px rgba(96,165,250,0.5);
+  }
+
+  .progress-step.active {
+    background: rgba(96,165,250,0.4);
+    box-shadow: 0 0 8px rgba(96,165,250,0.3);
+    animation: stepPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes stepPulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+
+  /* ===== ROOM LAYOUT ===== */
+  .room-scene {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    width: 100%;
+  }
+
+  @media (max-width: 600px) {
+    .room-scene { grid-template-columns: 1fr; }
+  }
+
+  .room-visual {
+    grid-column: 1 / -1;
+    background: rgba(4,2,15,0.6);
+    border: 1px solid rgba(96,165,250,0.15);
+    border-radius: 20px;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+  }
+
+  .room-visual::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(96,165,250,0.5), transparent);
+  }
+
+  .scene-emoji-grid {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    flex-wrap: wrap;
+    padding: 1rem 0;
+  }
+
+  /* ===== ITEM CARDS ===== */
+  .item-card {
+    background: rgba(10,5,32,0.7);
+    border: 1px solid rgba(96,165,250,0.15);
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+  }
+
+  .item-card:hover {
+    border-color: rgba(96,165,250,0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(59,130,246,0.2), 0 0 0 1px rgba(96,165,250,0.2);
+  }
+
+  .item-card.examined {
+    border-color: rgba(96,165,250,0.4);
+    background: rgba(15,8,40,0.8);
+  }
+
+  .item-card.examined::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 12px;
+    color: var(--blue-bright);
+    font-size: 1rem;
+  }
+
+  .item-icon {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    display: block;
+    margin-bottom: 0.7rem;
+    filter: drop-shadow(0 0 8px rgba(96,165,250,0.3));
+    transition: transform 0.3s, filter 0.3s;
+  }
+
+  .item-card:hover .item-icon {
+    transform: scale(1.15) rotate(-5deg);
+    filter: drop-shadow(0 0 15px rgba(96,165,250,0.6));
+  }
+
+  .item-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--blue-pale);
+    display: block;
+  }
+
+  /* ===== CLUE MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4,2,15,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-box {
+    background: linear-gradient(135deg, #0d0830, #060318);
+    border: 1px solid rgba(96,165,250,0.3);
+    border-radius: 24px;
+    padding: 2.5rem;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 80px rgba(59,130,246,0.2), 0 0 0 1px rgba(255,255,255,0.03);
+    animation: modalPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modalPop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-emoji { font-size: 3.5rem; display: block; margin-bottom: 1rem; filter: drop-shadow(0 0 20px rgba(96,165,250,0.5)); }
+  .modal-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+  .modal-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .modal-text .highlight { color: var(--blue-bright); font-size: 1.4rem; font-weight: 700; letter-spacing: 0.2em; }
+  .modal-text .gold { color: var(--gold); font-weight: 400; font-style: italic; }
+
+  /* ===== CODE INPUT ===== */
+  .code-section {
+    max-width: 900px;
+    margin: 1rem auto 0;
+    width: 100%;
+    background: rgba(4,2,15,0.6);
+    border: 1px solid rgba(96,165,250,0.15);
+    border-radius: 20px;
+    padding: 1.5rem;
+    text-align: center;
+    backdrop-filter: blur(8px);
+  }
+
+  .code-label {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .code-inputs {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .code-digit {
+    width: 64px; height: 80px;
+    background: rgba(10,5,32,0.8);
+    border: 2px solid rgba(96,165,250,0.25);
+    border-radius: 12px;
+    color: var(--blue-bright);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2rem;
+    text-align: center;
+    outline: none;
+    transition: all 0.3s;
+    caret-color: var(--blue-bright);
+  }
+
+  .code-digit:focus {
+    border-color: var(--blue-bright);
+    box-shadow: 0 0 20px rgba(96,165,250,0.3);
+    background: rgba(15,8,40,0.9);
+  }
+
+  .code-error {
+    color: #f87171;
+    font-style: italic;
+    min-height: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  /* ===== ROOM 2 - RIDDLE ===== */
+  .riddle-box {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .riddle-text {
+    background: rgba(4,2,15,0.7);
+    border: 1px solid rgba(96,165,250,0.2);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+    line-height: 1.8;
+    font-style: italic;
+    color: var(--text);
+    backdrop-filter: blur(8px);
+    position: relative;
+  }
+
+  .riddle-text::before { content: '"'; font-size: 4rem; color: rgba(96,165,250,0.2); position: absolute; top: -5px; left: 15px; font-family: Georgia, serif; line-height: 1; }
+  .riddle-text::after { content: '"'; font-size: 4rem; color: rgba(96,165,250,0.2); position: absolute; bottom: -20px; right: 15px; font-family: Georgia, serif; line-height: 1; }
+
+  .answer-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .answer-btn {
+    background: rgba(10,5,32,0.7);
+    border: 1px solid rgba(96,165,250,0.2);
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .answer-btn:hover {
+    border-color: rgba(96,165,250,0.5);
+    background: rgba(20,10,60,0.8);
+    transform: translateX(5px);
+  }
+
+  .answer-btn.wrong {
+    border-color: #ef4444;
+    background: rgba(239,68,68,0.1);
+    animation: shake 0.4s;
+  }
+
+  .answer-btn.correct {
+    border-color: #22c55e;
+    background: rgba(34,197,94,0.1);
+  }
+
+  .answer-icon { font-size: 1.8rem; flex-shrink: 0; }
+
+  /* ===== VICTORY SCREEN ===== */
+  #victory {
+    padding: 2rem;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(59,130,246,0.2) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, rgba(124,58,237,0.15) 0%, transparent 50%);
+  }
+
+  .victory-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold), #fbbf24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(245,158,11,0.5));
+    margin-bottom: 0.5rem;
+    animation: victoryPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes victoryPulse {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(245,158,11,0.4)); }
+    50% { filter: drop-shadow(0 0 50px rgba(245,158,11,0.8)); }
+  }
+
+  .pizza-reveal {
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, rgba(96,165,250,0.4), rgba(59,130,246,0.2) 40%, rgba(30,58,138,0.3));
+    border: 2px solid rgba(96,165,250,0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem;
+    margin: 1.5rem auto;
+    position: relative;
+    animation: pizzaSpin 20s linear infinite, pizzaFloat 4s ease-in-out infinite;
+    box-shadow: 0 0 80px rgba(59,130,246,0.4), 0 0 160px rgba(59,130,246,0.15), inset 0 0 60px rgba(96,165,250,0.2);
+  }
+
+  @keyframes pizzaSpin { from { box-shadow: 0 0 80px rgba(59,130,246,0.4), 0 0 160px rgba(59,130,246,0.15), inset 0 0 60px rgba(96,165,250,0.2); } to { box-shadow: 0 0 80px rgba(124,58,237,0.4), 0 0 160px rgba(59,130,246,0.15), inset 0 0 60px rgba(96,165,250,0.2); } }
+  @keyframes pizzaFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+
+  .pizza-reveal::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 1px solid rgba(96,165,250,0.2);
+    animation: spin 6s linear infinite;
+  }
+
+  .pizza-reveal::after {
+    content: '';
+    position: absolute;
+    inset: -35px;
+    border-radius: 50%;
+    border: 1px dashed rgba(124,58,237,0.2);
+    animation: spin 10s linear infinite reverse;
+  }
+
+  .ingredient-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    background: linear-gradient(135deg, var(--blue-pale), var(--blue-bright), var(--blue-magic));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(96,165,250,0.6));
+    margin-bottom: 0.3rem;
+  }
+
+  .ingredient-desc {
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+
+  .ingredient-desc strong { color: var(--blue-bright); font-style: normal; }
+
+  .victory-story {
+    max-width: 580px;
+    margin: 0 auto 2rem;
+    background: rgba(10,5,32,0.7);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text);
+    backdrop-filter: blur(8px);
+  }
+
+  .victory-story em { color: var(--gold); }
+
+  /* ===== SPARKLES ===== */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 200;
+    animation: sparkleUp 1.5s forwards;
+  }
+
+  @keyframes sparkleUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(0); }
+  }
+
+  /* ===== DECORATIVE ELEMENTS ===== */
+  .rune-divider {
+    color: rgba(96,165,250,0.3);
+    letter-spacing: 0.5em;
+    font-size: 0.9rem;
+    margin: 0.5rem 0 1.5rem;
+    text-align: center;
+  }
+
+  .hint-count {
+    position: fixed;
+    top: 1rem; right: 1rem;
+    background: rgba(10,5,32,0.8);
+    border: 1px solid rgba(96,165,250,0.2);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem;
+    color: var(--blue-pale);
+    backdrop-filter: blur(8px);
+    z-index: 50;
+  }
+
+  .found-clues {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .clue-badge {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(96,165,250,0.3);
+    border-radius: 50px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    color: var(--blue-pale);
+    transition: all 0.3s;
+  }
+
+  .clue-badge.found {
+    background: rgba(59,130,246,0.3);
+    border-color: var(--blue-bright);
+    box-shadow: 0 0 10px rgba(96,165,250,0.3);
+  }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    pointer-events: none;
+    z-index: 500;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ===== INTRO SCREEN ===== -->
+<div id="intro" class="screen active">
+  <div class="scroll-orb">🍕</div>
+  <h1 class="intro-title">A Mágikus Pizza<br>Titka</h1>
+  <p class="intro-subtitle">✦ Egy varázslatos szabadulós kaland ✦</p>
+  <div class="story-box">
+    <p>Valaha a <em>Holdtündérek Birodalmában</em> élt egy öreg mágus, aki megalkotta a világ legtökéletesebb pizzáját. Titkos hozzávalója a <strong>Kék Holdtündér Pora</strong> volt — egy varázslatos anyag, amit csak egyvalaki tudott megtalálni...</p>
+    <br>
+    <p>Az a valaki <em>te vagy</em>.</p>
+    <br>
+    <p>Fedezd fel a varázsló titkos szobáit, old meg a rejtélyeket, és szerezd meg a mágikus receptet! 🔮</p>
+  </div>
+  <button class="btn btn-primary" onclick="startGame()">⚡ Kaland Kezdése</button>
+</div>
+
+<!-- ===== ROOM 1: A Varázsló Könyvtára ===== -->
+<div id="room1" class="screen">
+  <div class="hint-count" id="hint-display">🔍 Nyomok: <span id="found-count">0</span>/3</div>
+
+  <div class="room-header">
+    <div class="progress-bar">
+      <div class="progress-step active" id="step1"></div>
+      <div class="progress-step" id="step2"></div>
+      <div class="progress-step" id="step3"></div>
+    </div>
+    <h2 class="room-title">🏛️ A Varázsló Könyvtára</h2>
+    <p class="room-subtitle">Találd meg a 3 jegyű kódot, ami kinyitja a mágikus kamaráját!</p>
+  </div>
+
+  <div class="room-scene">
+    <div class="room-visual">
+      <div class="scene-emoji-grid">
+        <div class="item-card" id="card-book" onclick="examine('book')">
+          <span class="item-icon">📚</span>
+          <span class="item-name">Varázskönyv</span>
+        </div>
+        <div class="item-card" id="card-orb" onclick="examine('orb')">
+          <span class="item-icon">🔮</span>
+          <span class="item-name">Kristálygömb</span>
+        </div>
+        <div class="item-card" id="card-candle" onclick="examine('candle')">
+          <span class="item-icon">🕯️</span>
+          <span class="item-name">Mágikus Gyertya</span>
+        </div>
+        <div class="item-card" id="card-map" onclick="examine('map')">
+          <span class="item-icon">🗺️</span>
+          <span class="item-name">Ősrégi Térkép</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-section">
+    <div class="found-clues">
+      <span class="clue-badge" id="badge1">📚 Első szám: ?</span>
+      <span class="clue-badge" id="badge2">🔮 Második szám: ?</span>
+      <span class="clue-badge" id="badge3">🕯️ Harmadik szám: ?</span>
+    </div>
+    <span class="code-label">ÍRJ BE A VARÁZSKÓDOT</span>
+    <div class="code-inputs">
+      <input type="tel" class="code-digit" id="d1" maxlength="1" oninput="onDigit(this,1)" onkeydown="onKey(event,1)" placeholder="?">
+      <input type="tel" class="code-digit" id="d2" maxlength="1" oninput="onDigit(this,2)" onkeydown="onKey(event,2)" placeholder="?">
+      <input type="tel" class="code-digit" id="d3" maxlength="1" oninput="onDigit(this,3)" onkeydown="onKey(event,3)" placeholder="?">
+    </div>
+    <div class="code-error" id="code-error"></div>
+    <button class="btn btn-primary" onclick="checkCode()">🔓 Kód Beküldése</button>
+  </div>
+</div>
+
+<!-- ===== ROOM 2: Mágikus Kamara ===== -->
+<div id="room2" class="screen">
+  <div class="room-header">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step active" id="step2b"></div>
+      <div class="progress-step" id="step3b"></div>
+    </div>
+    <h2 class="room-title">🌙 A Holdtündérek Kamarája</h2>
+    <p class="room-subtitle">A mágikus hozzávaló egy titkos rekeszben rejtőzik...</p>
+  </div>
+
+  <div style="max-width:700px; margin:0 auto; width:100%; padding: 0 0 2rem;">
+    <div class="room-visual" style="margin-bottom:1.5rem; text-align:left;">
+      <p style="font-size:1.15rem; line-height:1.8; color:var(--text);">
+        A kamara falait <span style="color:var(--blue-bright);">kék fényű kristályok</span> borítják. A közepén egy lebegő, fénylő tartály van, körülötte három felirattal. Az öreg varázsló hangját hallod:
+      </p>
+      <br>
+      <p style="font-style:italic; color:var(--gold); font-size:1.1rem;">
+        "Csak az juthat a mágikus hozzávalóhoz, aki megtalálja a helyes választ a rejtvényre..."
+      </p>
+    </div>
+
+    <div class="riddle-box">
+      <div class="riddle-text">
+        Kék vagyok, mint az éjjeli égbolt,<br>
+        Tündérek szárnyaiból porlottam le rég.<br>
+        A holdsugaraktól kapom fényem,<br>
+        Pizzára hintve varázslat lesz belőlem.<br>
+        <br>
+        <span style="color:var(--blue-pale); font-style:normal; font-size:0.95rem;">Mi vagyok én?</span>
+      </div>
+
+      <div class="answer-options" id="answer-options">
+        <button class="answer-btn" onclick="checkAnswer(this, false)">
+          <span class="answer-icon">🍄</span>
+          <span>Kék Boszorkányos Galóca — mérgező, de varázslatosan ízletes</span>
+        </button>
+        <button class="answer-btn" onclick="checkAnswer(this, true)">
+          <span class="answer-icon">✨</span>
+          <span>Kék Holdtündér Pora — tündérszárnyakból és holdfényből készül</span>
+        </button>
+        <button class="answer-btn" onclick="checkAnswer(this, false)">
+          <span class="answer-icon">🐉</span>
+          <span>Kék Sárkány Ikra — a hegyek mélyéből bányásszák</span>
+        </button>
+        <button class="answer-btn" onclick="checkAnswer(this, false)">
+          <span class="answer-icon">💎</span>
+          <span>Kék Csillagzafír Por — ezer éves kövekből kristályosodott</span>
+        </button>
+      </div>
+
+      <div id="riddle-error" style="color:#f87171; margin-top:1rem; font-style:italic; min-height:1.5rem;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ROOM 3: A Recept ===== -->
+<div id="room3" class="screen">
+  <div class="room-header">
+    <div class="progress-bar">
+      <div class="progress-step done"></div>
+      <div class="progress-step done"></div>
+      <div class="progress-step active"></div>
+    </div>
+    <h2 class="room-title">📜 A Varázsló Receptje</h2>
+    <p class="room-subtitle">Az utolsó pecsét törik fel...</p>
+  </div>
+
+  <div style="max-width:700px; margin:0 auto; width:100%; padding: 0 0 2rem;">
+    <div class="room-visual" style="margin-bottom:1.5rem;">
+      <p style="font-size:1.1rem; color:var(--text-dim); margin-bottom:1rem;">Egy ősrégi pergamen tárja ki előtted a <span style="color:var(--gold);">Mágikus Pizza</span> titkát:</p>
+
+      <div style="background:rgba(20,10,40,0.6); border:1px solid rgba(245,158,11,0.2); border-radius:16px; padding:1.5rem; text-align:left; font-family:'Crimson Pro'; font-size:1.1rem; line-height:2;">
+        <div style="font-family:'Cinzel Decorative'; color:var(--gold); font-size:0.9rem; text-align:center; margin-bottom:1rem; letter-spacing:0.1em;">✦ MÁGIKUS PIZZA RECEPT ✦</div>
+        <p>🌾 Holdmezők búzájából dagasztott tészta</p>
+        <p>🍅 Tüzet okádó sárkány paradicsomszósza</p>
+        <p>🧀 Unikornistej sajtja (fehér és habos)</p>
+        <p>🌿 Tündérkert friss bazsalikomlevelei</p>
+        <p style="color:var(--blue-bright); font-style:italic;">✨ Kék Holdtündér Pora — a titkos hozzávaló!</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <p style="color:var(--text-dim); font-style:italic; font-size:1.05rem; margin-bottom:1.5rem;">A <span style="color:var(--blue-bright);">Kék Holdtündér Pora</span> végtelen kékséget és varázslatot kölcsönöz a pizzának. Csak egy csipet elegendő, hogy az evő szíve örömmel teljen el! 💙</p>
+      <button class="btn btn-primary" onclick="goToVictory()" style="font-size:1.1rem; padding:1.2rem 3rem;">
+        🍕 Elkészítem a Mágikus Pizzát!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VICTORY SCREEN ===== -->
+<div id="victory" class="screen">
+  <div class="pizza-reveal">🍕</div>
+  <h1 class="victory-title">🎉 Sikerült! 🎉</h1>
+  <p class="rune-divider">✦ ✦ ✦</p>
+  <div class="ingredient-name">Kék Holdtündér Pora</div>
+  <p class="ingredient-desc">
+    A világ legvarázslatsosabb pizzahozzávalója — <strong>kék mint az éjjeli égbolt</strong>, ragyogó mint a telihold. Tündérszárnyakból és holdfény-kristályokból desztillálják, csak egyszer évente, a holdtölte éjszakáján.
+  </p>
+  <div class="victory-story">
+    <p>Megoldottad a varázsló összes rejtélyét és megtaláltad a <em>Kék Holdtündér Porát</em> — az egyetlen hozzávalót, amely a pizzát valóban mágikussá teszi! 🌙</p>
+    <br>
+    <p>A varázsló büszkén mosolyog. A pizza elkészül, és az első falat után... azt érzed, mintha csillagok születtek volna a szívedben. ✨</p>
+  </div>
+  <button class="btn btn-primary" onclick="restartGame()" style="margin-top:0.5rem;">🔄 Újra Játszom</button>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <span class="modal-emoji" id="modal-emoji"></span>
+    <h3 class="modal-title" id="modal-title"></h3>
+    <div class="modal-text" id="modal-text"></div>
+    <button class="btn btn-primary" onclick="closeModalDirect()">Megértettem ✨</button>
+  </div>
+</div>
+
+<script>
+// ===== STARS BACKGROUND =====
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = [];
+  const count = Math.floor((canvas.width * canvas.height) / 4000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      alpha: Math.random(),
+      speed: Math.random() * 0.005 + 0.002,
+      offset: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const t = Date.now() * 0.001;
+  stars.forEach(s => {
+    const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed * 10 + s.offset));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(224,231,255,${a * 0.8})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+drawStars();
+
+// ===== GAME STATE =====
+const CORRECT_CODE = '742';
+const clues = { book: false, orb: false, candle: false };
+const clueData = {
+  book: {
+    emoji: '📚',
+    title: 'A Varázskönyv Susogja...',
+    text: `Az ősrégi könyv első oldalán ez áll:<br><br><em>"A hét törpe mind hazatért, és mindenki ott volt a lakomán. Az első szám ennyi."</em><br><br>Az első számjegy: <span class="highlight">7</span>`
+  },
+  orb: {
+    emoji: '🔮',
+    title: 'A Kristálygömb Látomása',
+    text: `A gömb ködös mélyén egy kép jelenik meg: egy macska sütkérezik a napon. Körülötte a felirat:<br><br><em>"Ennyi lába van a macskának..."</em><br><br>A második számjegy: <span class="highlight">4</span>`
+  },
+  candle: {
+    emoji: '🕯️',
+    title: 'A Gyertya Lángja Lebeg...',
+    text: `A láng magasra csap, és a falon árnyékok jelennek meg. Egy pillangó röppen el — pontosan <em>két szárnnyal</em>.<br><br><em>"A tündérnek is ennyi szárnya van..."</em><br><br>A harmadik számjegy: <span class="highlight">2</span>`
+  },
+  map: {
+    emoji: '🗺️',
+    title: 'Az Ősrégi Térkép',
+    text: `A térkép hemzseg a jelektől, de nem rejt számot. Viszont egy megjegyzés áll rajta arany tintával:<br><br><span class="gold">"A varázskamara ajtajáig vezet az út... de csak a kóddal nyílik!"</span><br><br>Keresd a többi tárgyban a számokat! 🔍`
+  }
+};
+
+let foundCount = 0;
+
+function examine(item) {
+  const data = clueData[item];
+  document.getElementById('modal-emoji').textContent = data.emoji;
+  document.getElementById('modal-title').textContent = data.title;
+  document.getElementById('modal-text').innerHTML = data.text;
+  document.getElementById('modal').classList.add('open');
+
+  if (!clues[item] && item !== 'map') {
+    clues[item] = true;
+    foundCount++;
+    document.getElementById('found-count').textContent = foundCount;
+    document.getElementById(`card-${item}`).classList.add('examined');
+    updateBadges();
+    spawnSparkles();
+  }
+}
+
+function updateBadges() {
+  if (clues.book) {
+    document.getElementById('badge1').classList.add('found');
+    document.getElementById('badge1').textContent = '📚 Első szám: 7';
+  }
+  if (clues.orb) {
+    document.getElementById('badge2').classList.add('found');
+    document.getElementById('badge2').textContent = '🔮 Második szám: 4';
+  }
+  if (clues.candle) {
+    document.getElementById('badge3').classList.add('found');
+    document.getElementById('badge3').textContent = '🕯️ Harmadik szám: 2';
+  }
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalDirect();
+}
+
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+// ===== CODE INPUT =====
+function onDigit(el, idx) {
+  el.value = el.value.replace(/[^0-9]/g,'').slice(0,1);
+  if (el.value && idx < 3) document.getElementById(`d${idx+1}`).focus();
+  document.getElementById('code-error').textContent = '';
+}
+
+function onKey(e, idx) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 1) {
+    document.getElementById(`d${idx-1}`).focus();
+  }
+  if (e.key === 'Enter') checkCode();
+}
+
+function checkCode() {
+  const entered = ['d1','d2','d3'].map(id => document.getElementById(id).value).join('');
+  if (entered.length < 3) {
+    showError('Töltsd ki mindhárom mezőt! 🧙');
+    return;
+  }
+  if (entered === CORRECT_CODE) {
+    // Success!
+    showScreen('room2');
+  } else {
+    showError('Hibás kód! Vizsgáld meg alaposabban a tárgyakat! 🔍');
+    ['d1','d2','d3'].forEach(id => {
+      const el = document.getElementById(id);
+      el.style.borderColor = '#ef4444';
+      setTimeout(() => el.style.borderColor = '', 1000);
+    });
+  }
+}
+
+function showError(msg) {
+  const err = document.getElementById('code-error');
+  err.textContent = msg;
+  err.style.animation = 'none';
+  requestAnimationFrame(() => err.style.animation = 'shake 0.4s');
+}
+
+// ===== RIDDLE =====
+function checkAnswer(btn, isCorrect) {
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.style.pointerEvents = 'none');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    spawnSparkles();
+    setTimeout(() => showScreen('room3'), 1200);
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('riddle-error').textContent = 'Ez nem az... Gondolkodj a rejtvény szavaira! ✨';
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btns.forEach(b => b.style.pointerEvents = '');
+      document.getElementById('riddle-error').textContent = '';
+    }, 1500);
+  }
+}
+
+// ===== VICTORY =====
+function goToVictory() {
+  showScreen('victory');
+  setTimeout(launchConfetti, 300);
+}
+
+function launchConfetti() {
+  const colors = ['#60a5fa','#818cf8','#a78bfa','#38bdf8','#f59e0b','#34d399','#f472b6'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.top = -10 + 'px';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.width = (Math.random() * 8 + 4) + 'px';
+      c.style.height = (Math.random() * 8 + 4) + 'px';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      c.style.animationDelay = Math.random() * 0.5 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5000);
+    }, i * 30);
+  }
+}
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startGame() {
+  showScreen('room1');
+}
+
+function restartGame() {
+  // Reset state
+  Object.keys(clues).forEach(k => clues[k] = false);
+  foundCount = 0;
+  document.getElementById('found-count').textContent = '0';
+  ['card-book','card-orb','card-candle','card-map'].forEach(id => {
+    document.getElementById(id).classList.remove('examined');
+  });
+  ['badge1','badge2','badge3'].forEach(id => {
+    const b = document.getElementById(id);
+    b.classList.remove('found');
+  });
+  document.getElementById('badge1').textContent = '📚 Első szám: ?';
+  document.getElementById('badge2').textContent = '🔮 Második szám: ?';
+  document.getElementById('badge3').textContent = '🕯️ Harmadik szám: ?';
+  ['d1','d2','d3'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('code-error').textContent = '';
+  // Reset riddle
+  document.querySelectorAll('.answer-btn').forEach(b => {
+    b.classList.remove('correct','wrong');
+    b.style.pointerEvents = '';
+  });
+  document.getElementById('riddle-error').textContent = '';
+  showScreen('intro');
+}
+
+// ===== SPARKLES =====
+function spawnSparkles() {
+  const emojis = ['✨','⭐','💫','🌟','⚡','💙','🔵'];
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = (20 + Math.random()*60) + 'vw';
+    s.style.top = (30 + Math.random()*40) + 'vh';
+    s.style.fontSize = (0.8 + Math.random()*0.8) + 'rem';
+    s.style.animationDuration = (1 + Math.random()) + 's';
+    s.style.animationDelay = (Math.random() * 0.3) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2500);
+  }
+}
+
+// Click sparkle effect on body
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.item-card') || e.target.closest('.btn')) return;
+  const s = document.createElement('div');
+  s.className = 'sparkle';
+  s.textContent = ['✨','💫','⭐'][Math.floor(Math.random()*3)];
+  s.style.left = e.clientX + 'px';
+  s.style.top = e.clientY + 'px';
+  s.style.animationDuration = '1s';
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1500);
+});
+</script>
+</body>
+</html>
